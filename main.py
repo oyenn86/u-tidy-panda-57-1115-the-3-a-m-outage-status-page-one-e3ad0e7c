@@ -12,17 +12,22 @@ ENTRY = "We're down, we're awake, and we're fixing it — please keep your refre
 
 
 def main() -> None:
+    # Normalize once so the file and stdout can never drift apart, and
+    # fail loudly rather than submit an out-of-gate or multi-line entry.
+    entry = ENTRY.strip()
+    assert 1 <= len(entry) <= 140, f"entry length {len(entry)} outside 1-140 gate"
+    assert "\n" not in entry and "\r" not in entry, "entry must be a single line"
     out_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
     try:
         out_dir.mkdir(parents=True, exist_ok=True)
         out = out_dir / "entry.txt"
-        out.write_text(ENTRY, encoding="utf-8")
+        out.write_text(entry, encoding="utf-8")
         out.chmod(0o644)
     except OSError:
         fallback = Path("output")
         fallback.mkdir(parents=True, exist_ok=True)
-        (fallback / "entry.txt").write_text(ENTRY, encoding="utf-8")
-    print(ENTRY)
+        (fallback / "entry.txt").write_text(entry, encoding="utf-8")
+    print(entry)
 
 
 if __name__ == "__main__":
